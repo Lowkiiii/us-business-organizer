@@ -23,6 +23,9 @@ const elements = {
   exportButton: document.querySelector("#export-button"),
   filters: document.querySelector("#state-filters"),
   resultCount: document.querySelector("#result-count"),
+  loading: document.querySelector("#directory-loading"),
+  loadingMessage: document.querySelector("#loading-message"),
+  empty: document.querySelector("#empty-results"),
   table: document.querySelector("#business-table-body"),
   tableView: document.querySelector("#table-view"),
   gridView: document.querySelector("#grid-view"),
@@ -36,6 +39,9 @@ const elements = {
 let businesses = [];
 let selectedState = "All";
 let activeView = "table";
+let updateTimer = null;
+let updateVersion = 0;
+let updatePending = false;
 
 function parseCsv(text) {
   const rows = [];
@@ -190,7 +196,7 @@ function createFilterButton(state, count) {
   button.addEventListener("click", () => {
     selectedState = state;
     updateSelectedChip();
-    renderDirectory();
+    scheduleDirectoryUpdate();
   });
   return button;
 }
@@ -274,13 +280,42 @@ function renderGrid(groups) {
 
 function renderDirectory() {
   const visible = getVisibleBusinesses();
-  const groups = getGroupedRecords(visible);
   const count = visible.length;
   setText(elements.resultCount, `Showing ${count} of ${businesses.length} businesses`);
+  if (count === 0) {
+    elements.empty.hidden = false;
+    elements.tableView.hidden = true;
+    elements.gridView.hidden = true;
+    return;
+  }
+
+  elements.empty.hidden = true;
+  const groups = getGroupedRecords(visible);
   renderTable(groups);
   renderGrid(groups);
   elements.tableView.hidden = activeView !== "table";
   elements.gridView.hidden = activeView !== "grid";
+}
+
+function scheduleDirectoryUpdate(delay = 90) {
+  window.clearTimeout(updateTimer);
+  const version = ++updateVersion;
+  updatePending = true;
+  elements.loadingMessage.textContent = "Updating results…";
+  elements.loading.hidden = false;
+  elements.empty.hidden = true;
+  elements.tableView.hidden = true;
+  elements.gridView.hidden = true;
+  elements.error.hidden = true;
+  setText(elements.resultCount, "Updating results…");
+
+  updateTimer = window.setTimeout(() => {
+    if (version !== updateVersion) return;
+    renderDirectory();
+    updatePending = false;
+    updateTimer = null;
+    elements.loading.hidden = true;
+  }, delay);
 }
 
 function setActiveView(view) {
@@ -289,7 +324,7 @@ function setActiveView(view) {
   elements.gridButton.classList.toggle("is-active", view === "grid");
   elements.tableButton.setAttribute("aria-pressed", String(view === "table"));
   elements.gridButton.setAttribute("aria-pressed", String(view === "grid"));
-  renderDirectory();
+  if (!updatePending) renderDirectory();
 }
 
 function exportCsv() {
@@ -310,17 +345,14 @@ function exportCsv() {
 }
 
 function showError(message) {
+  elements.loading.hidden = true;
+  elements.empty.hidden = true;
+  elements.tableView.hidden = true;
+  elements.gridView.hidden = true;
   elements.error.hidden = false;
   elements.error.textContent = `Unable to load the business directory. ${message}`;
   setText(elements.resultCount, "Directory unavailable");
   elements.table.replaceChildren();
-  const row = document.createElement("tr");
-  const cell = document.createElement("td");
-  cell.className = "empty-state";
-  cell.colSpan = 3;
-  cell.textContent = "The directory could not be loaded.";
-  row.append(cell);
-  elements.table.append(row);
   elements.filters.replaceChildren();
   const all = document.createElement("button");
   all.type = "button";
@@ -335,9 +367,9 @@ function enableControls() {
     elements.gridButton, elements.exportButton].forEach((control) => { control.disabled = false; });
 }
 
-elements.search.addEventListener("input", renderDirectory);
-elements.sortBy.addEventListener("change", renderDirectory);
-elements.sortOrder.addEventListener("change", renderDirectory);
+elements.search.addEventListener("input", () => scheduleDirectoryUpdate(280));
+elements.sortBy.addEventListener("change", () => scheduleDirectoryUpdate());
+elements.sortOrder.addEventListener("change", () => scheduleDirectoryUpdate());
 elements.tableButton.addEventListener("click", () => setActiveView("table"));
 elements.gridButton.addEventListener("click", () => setActiveView("grid"));
 elements.exportButton.addEventListener("click", exportCsv);
@@ -350,6 +382,7 @@ async function start() {
     renderSummary();
     enableControls();
     renderDirectory();
+    elements.loading.hidden = true;
   } catch (error) {
     showError(error instanceof Error ? error.message : "An unexpected error occurred.");
   }

@@ -238,6 +238,22 @@ button:disabled, input:disabled, select:disabled { cursor: wait; }
 .directory-heading p { margin: 0; color: var(--muted); font-size: 13px; }
 .table-scroll { overflow-x: auto; }
 
+.directory-loading,
+.empty-results {
+  display: flex;
+  min-height: 176px;
+  align-items: center;
+  justify-content: center;
+}
+
+.directory-loading { gap: 10px; color: var(--muted); font-size: 14px; }
+.loading-spinner { width: 19px; height: 19px; border: 2px solid #dbe5f2; border-top-color: var(--blue); border-radius: 50%; animation: spin 700ms linear infinite; }
+.empty-results { flex-direction: column; gap: 8px; padding: 26px 16px; text-align: center; }
+.empty-results svg { width: 28px; height: 28px; margin-bottom: 3px; color: #8b9098; }
+.empty-results h3 { margin: 0; color: #343941; font-size: 15px; font-weight: 600; }
+.empty-results p { margin: 0; color: var(--muted); font-size: 13px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
 .business-table { width: 100%; border-collapse: collapse; text-align: left; }
 .business-table th { height: 48px; padding: 0 21px; color: #737780; font-size: 12px; font-weight: 600; letter-spacing: 0.035em; text-transform: uppercase; }
 .business-table th:first-child { width: 46%; }
@@ -262,7 +278,7 @@ button:disabled, input:disabled, select:disabled { cursor: wait; }
 .grid-empty { grid-column: 1 / -1; padding: 26px 10px; color: var(--muted); text-align: center; font-size: 14px; }
 
 .error-message { margin: 16px 20px; padding: 13px 15px; border: 1px solid #efc5c5; border-radius: 11px; background: #fff5f5; color: #a33434; font-size: 14px; }
-.error-message[hidden], .business-grid[hidden] { display: none; }
+.error-message[hidden], .business-grid[hidden], .directory-loading[hidden], .empty-results[hidden] { display: none; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); border: 0; }
 
 @media (max-width: 1000px) {
@@ -297,6 +313,7 @@ button:disabled, input:disabled, select:disabled { cursor: wait; }
   .filter-chip { min-height: 36px; padding: 0 12px; font-size: 13px; }
   .directory-heading { min-height: 54px; padding: 0 15px; }
   .directory-heading p { font-size: 12px; }
+  .directory-loading, .empty-results { min-height: 156px; }
   .filter-chips { flex-wrap: wrap; overflow-x: visible; }
   .table-scroll { overflow-x: visible; }
   .business-table { width: 100%; min-width: 0; table-layout: fixed; }

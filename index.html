@@ -97,14 +97,24 @@
           <p id="result-count" aria-live="polite">Loading businesses…</p>
         </div>
         <div class="error-message" id="error-message" role="alert" hidden></div>
-        <div class="table-scroll" id="table-view">
+        <div class="directory-loading" id="directory-loading" role="status" aria-live="polite">
+          <span class="loading-spinner" aria-hidden="true"></span>
+          <span id="loading-message">Loading businesses…</span>
+        </div>
+        <div class="empty-results" id="empty-results" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none">
+            <circle cx="10.8" cy="10.8" r="6.3" stroke="currentColor" stroke-width="1.7"/>
+            <path d="m15.5 15.5 4.1 4.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+          <h3>No businesses found</h3>
+          <p>Try adjusting your search or filters.</p>
+        </div>
+        <div class="table-scroll" id="table-view" hidden>
           <table class="business-table">
             <thead>
               <tr><th scope="col">Business Name</th><th scope="col">City</th><th scope="col">State</th></tr>
             </thead>
-            <tbody id="business-table-body">
-              <tr><td class="empty-state" colspan="3">Loading directory…</td></tr>
-            </tbody>
+            <tbody id="business-table-body"></tbody>
           </table>
         </div>
         <div class="business-grid" id="grid-view" hidden></div>
