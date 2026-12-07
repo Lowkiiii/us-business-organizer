@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>My US Business Directory</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./script.js" defer></script>
+</head>
+<body>
+  <main class="app-shell">
+    <div class="dashboard">
+      <header class="page-header">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M4.5 20V5.5L12 2l7.5 3.5V20H4.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+            <path d="M8 8h2m4 0h2M8 12h2m4 0h2M10 20v-4h4v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <h1>My US Business Directory</h1>
+      </header>
+
+      <section class="toolbar" aria-label="Directory controls">
+        <div class="toolbar-main">
+          <label class="search-control">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none">
+              <circle cx="10.8" cy="10.8" r="6.3" stroke="currentColor" stroke-width="1.8"/>
+              <path d="m15.5 15.5 4.1 4.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <span class="visually-hidden">Search businesses</span>
+            <input id="search-input" type="search" placeholder="Search businesses..." autocomplete="off" disabled>
+          </label>
+
+          <label class="select-control sort-control">
+            <span>Sort by:</span>
+            <select id="sort-by" aria-label="Sort by" disabled>
+              <option value="state">State</option>
+              <option value="name">Business Name</option>
+              <option value="city">City</option>
+            </select>
+          </label>
+
+          <label class="select-control order-control">
+            <span class="visually-hidden">Sort order</span>
+            <select id="sort-order" aria-label="Sort order" disabled>
+              <option value="asc">Ascending</option>
+              <option value="desc">Descending</option>
+            </select>
+            <svg viewBox="0 0 16 16" aria-hidden="true" fill="none">
+              <path d="M8 2v11m0 0 4-4m-4 4-4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </label>
+
+          <div class="view-toggle" role="group" aria-label="Directory layout">
+            <button class="view-button is-active" id="table-view-button" type="button" aria-label="Table view" aria-pressed="true" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none">
+                <rect x="3.5" y="4" width="17" height="16" rx="2" stroke="currentColor" stroke-width="1.7"/>
+                <path d="M3.5 9h17M9 9v11m6-11v11M3.5 14.5h17" stroke="currentColor" stroke-width="1.5"/>
+              </svg>
+            </button>
+            <button class="view-button" id="grid-view-button" type="button" aria-label="Grid view" aria-pressed="false" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none">
+                <rect x="4" y="4" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.7"/>
+                <rect x="14" y="4" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.7"/>
+                <rect x="4" y="14" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.7"/>
+                <rect x="14" y="14" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.7"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="toolbar-secondary">
+          <button class="export-button" id="export-button" type="button" disabled>
+            <svg viewBox="0 0 20 20" aria-hidden="true" fill="none">
+              <path d="M10 2.5v9m0 0 3.5-3.5M10 11.5 6.5 8M3.5 12v4.5h13V12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Export CSV
+          </button>
+        </div>
+      </section>
+
+      <section class="summary-grid" id="summary-grid" aria-label="Business summary">
+        <article class="summary-card"><p>Total Businesses</p><strong id="total-businesses">—</strong></article>
+        <article class="summary-card"><p>Number of States</p><strong id="number-of-states">—</strong></article>
+        <article class="summary-card"><p>Avg Businesses per State</p><strong id="average-per-state">—</strong></article>
+        <article class="summary-card"><p>Most Businesses in a State</p><strong id="most-in-state">—</strong></article>
+      </section>
+
+      <nav class="filter-chips" id="state-filters" aria-label="Filter by state">
+        <span class="loading-label">Loading states…</span>
+      </nav>
+
+      <section class="directory" aria-label="Business directory">
+        <div class="directory-heading">
+          <h2>Businesses</h2>
+          <p id="result-count" aria-live="polite">Loading businesses…</p>
+        </div>
+        <div class="error-message" id="error-message" role="alert" hidden></div>
+        <div class="table-scroll" id="table-view">
+          <table class="business-table">
+            <thead>
+              <tr><th scope="col">Business Name</th><th scope="col">City</th><th scope="col">State</th></tr>
+            </thead>
+            <tbody id="business-table-body">
+              <tr><td class="empty-state" colspan="3">Loading directory…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="business-grid" id="grid-view" hidden></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
