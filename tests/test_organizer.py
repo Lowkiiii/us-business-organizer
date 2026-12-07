@@ -48,6 +48,13 @@ class OrganizerTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "extra column values"):
                 load_csv(path)
 
+    def test_load_csv_rejects_unmatched_quote_in_final_field(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "input.csv"
+            path.write_text("name,city,state\nAcme,Austin,\"Texas\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Invalid CSV format"):
+                load_csv(path)
+
     def test_grouping_and_output_are_sorted_with_counts(self):
         records = [
             {"name": "Zulu Co", "city": "Dallas", "state": "Texas"},

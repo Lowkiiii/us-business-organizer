@@ -26,7 +26,7 @@ def load_csv(path):
     """Load business rows from a CSV file, preserving values for validation."""
     try:
         with Path(path).open("r", encoding="utf-8-sig", newline="") as csv_file:
-            reader = csv.DictReader(csv_file, restkey="_extra_fields")
+            reader = csv.DictReader(csv_file, restkey="_extra_fields", strict=True)
             if reader.fieldnames is None:
                 raise ValueError("CSV is empty or missing its header row.")
             missing = set(REQUIRED_COLUMNS) - set(reader.fieldnames)
@@ -45,6 +45,8 @@ def load_csv(path):
             return records
     except OSError as error:
         raise ValueError(f"Could not read CSV file '{path}': {error}") from error
+    except csv.Error as error:
+        raise ValueError(f"Invalid CSV format in '{path}': {error}") from error
 
 
 def validate_records(records):
